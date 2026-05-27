@@ -71,3 +71,7 @@ ssh root@<host> -p <port> "SSHFS_SYNC_WAIT=5 bash /root/remoteAITest/scripts/run
   ```bash
   ssh root@<host> -p <port> "cd /root/remoteAITest && git <子命令>"
   ```
+- **避免触发交互模式的 Git 命令**：远程执行没有 TTY，任何可能进入交互模式的命令（如 `git pull` 产生合并冲突、`git rebase -i`、`git commit` 无 `-m` 参数等）都会导致挂起或失败。处理方式：
+  - 优先使用非交互模式：`git pull --ff-only`、`git commit -m "说明"`
+  - 执行前预判冲突：先用 `git fetch` + `git diff <branch>` 检查是否存在冲突
+  - 若无法避免交互（如确实需要解决合并冲突），引导用户自行在远程终端处理，不要试图自动解决
