@@ -26,15 +26,19 @@ AI Agent 看到的本地目录（如 `Z:\root\remoteAITest`）实际上是远程
 - **本地**: SSH 客户端、SSHFS 客户端（Windows 上需 WinFsp + SSHFS-Win）、PowerShell 7+
 - **远程**: 一台可通过 SSH 访问的 Linux 服务器
 
-### 2. 通过 SSHFS 挂载远程目录
+### 2. 手动挂载远程目录
+
+你需要在本地手动完成 SSHFS 挂载（本工具包不会自动执行此操作）：
 
 ```powershell
 # Windows（以管理员身份运行 PowerShell）
-net use Z: \\sshfs\root@你的服务器\root\remoteAITest
+net use Z: \\sshfs\root@<host>\root\remoteAITest
 
 # Linux / macOS
-sshfs root@你的服务器:/root/remoteAITest /mnt/remoteAITest
+sshfs root@<host>:/root/remoteAITest /mnt/remoteAITest
 ```
+
+挂载后，本地 `Z:\root\remoteAITest`（或你指定的挂载点）将实时映射到远程服务器上的对应路径。确认可以正常读写文件后，即可继续。
 
 ### 3. 将本工具包作为子文件夹引入
 
@@ -59,10 +63,10 @@ sshfs root@你的服务器:/root/remoteAITest /mnt/remoteAITest
 
 ```bash
 # 查看远程环境
-ssh root@你的服务器 -p 27182 "bash /root/remoteAITest/scripts/run.sh test_env.sh"
+ssh root@<host> -p <port> "bash /root/remoteAITest/scripts/run.sh test_env.sh"
 
 # 构建并运行 C++ 验证测试
-ssh root@你的服务器 -p 27182 "SSHFS_SYNC_WAIT=5 bash /root/remoteAITest/scripts/run.sh build_cpp.sh"
+ssh root@<host> -p <port> "SSHFS_SYNC_WAIT=5 bash /root/remoteAITest/scripts/run.sh build_cpp.sh"
 ```
 
 读取 `logs/` 中的日志，确认 C++ 测试通过。
@@ -137,8 +141,8 @@ ssh root@你的服务器 -p 27182 "SSHFS_SYNC_WAIT=5 bash /root/remoteAITest/scr
 （涉及文件权限问题）。请始终通过 SSH 在远程执行 git：
 
 ```bash
-ssh root@你的服务器 -p 27182 "cd /root/remoteAITest && git add -A && git commit -m '说明'"
-ssh root@你的服务器 -p 27182 "cd /root/remoteAITest && git push"
+ssh root@<host> -p <port> "cd /root/remoteAITest && git add -A && git commit -m '说明'"
+ssh root@<host> -p <port> "cd /root/remoteAITest && git push"
 ```
 
 所有文件写入和日志读取仍然通过 SSHFS 在本地完成，只有 git 命令需要经 SSH 转发。

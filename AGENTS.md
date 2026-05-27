@@ -9,7 +9,7 @@
 .
 ├── scripts/          # 用于远程执行的 Bash 脚本
 │   └── run.sh        # 执行包装器（同步等待、时间戳、日志记录）
-├── projects/         # 项目源代码（如 cpp_test/）
+├── projects/         # 测试工程源代码（如 cpp_test/）
 ├── logs/             # 执行日志（远程写入，SSHFS 同步回来）
 └── outputs/          # 输出产物
 ```
@@ -18,7 +18,7 @@
 
 - **本地挂载点**: `Z:\root\remoteAITest`
 - **远程路径**: `/root/remoteAITest`
-- **SSH 命令**: `ssh root@free003.weiran.ink -p 27182`
+- **SSH 命令**: `ssh root@<host> -p <port>`（由用户在父项目 AGENTS.md 中配置）
 
 ## 核心工作流
 
@@ -31,7 +31,7 @@
 ### 使用 run.sh
 
 ```bash
-ssh root@free003.weiran.ink -p 27182 "bash /root/remoteAITest/scripts/run.sh <脚本名>"
+ssh root@<host> -p <port> "bash /root/remoteAITest/scripts/run.sh <脚本名>"
 ```
 
 `run.sh` 所做的工作：
@@ -56,7 +56,7 @@ ssh root@free003.weiran.ink -p 27182 "bash /root/remoteAITest/scripts/run.sh <�
 运行 C++ CMake 测试以验证工具链是否正常：
 
 ```bash
-ssh root@free003.weiran.ink -p 27182 "SSHFS_SYNC_WAIT=5 bash /root/remoteAITest/scripts/run.sh build_cpp.sh"
+ssh root@<host> -p <port> "SSHFS_SYNC_WAIT=5 bash /root/remoteAITest/scripts/run.sh build_cpp.sh"
 ```
 
 然后读取 `logs/build_cpp_*.log` 确认构建和测试输出均正常。
@@ -69,5 +69,5 @@ ssh root@free003.weiran.ink -p 27182 "SSHFS_SYNC_WAIT=5 bash /root/remoteAITest/
 - 未经询问，不得修改 SSH 配置、git 配置或系统软件包
 - **Git 操作必须通过 SSH 在远程执行**：SSHFS 挂载目录不支持在本地执行 git 命令（通常因用户权限问题无法操作 `.git`）。所有 git 操作一律通过以下方式完成：
   ```bash
-  ssh root@free003.weiran.ink -p 27182 "cd /root/remoteAITest && git <子命令>"
+  ssh root@<host> -p <port> "cd /root/remoteAITest && git <子命令>"
   ```
