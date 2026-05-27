@@ -114,7 +114,6 @@ ssh root@<host> -p <port> "SSHFS_SYNC_WAIT=5 bash /root/remoteAITest/scripts/run
 
 **快速参考：**
 
-- SSHFS 挂载: `Z:\root\remoteAITest` 映射到远程的 `/root/remoteAITest`
 - SSH: `ssh root@<host> -p <port>`
 - 执行脚本: 先将脚本写入 `remote/scripts/`，然后运行：
   ```
